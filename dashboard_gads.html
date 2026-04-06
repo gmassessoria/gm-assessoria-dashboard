@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Assessoria — Dashboard Google Ads Performance</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #080810;
+    --bg-secondary: #0f0f1a;
+    --bg-card: #13131f;
+    --bg-card-hover: #1a1a2e;
+    --border: rgba(147,51,234,0.18);
+    --border-light: rgba(255,255,255,0.06);
+    --purple: #9333ea;
+    --purple-light: #a855f7;
+    --purple-glow: rgba(147,51,234,0.25);
+    --purple-dark: #6d28d9;
+    --text-primary: #ffffff;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+    --green: #10b981;
+    --green-glow: rgba(16,185,129,0.2);
+    --blue: #3b82f6;
+    --blue-glow: rgba(59,130,246,0.2);
+    --amber: #f59e0b;
+    --amber-glow: rgba(245,158,11,0.2);
+    --red: #ef4444;
+    --castelo: #a855f7;
+    --orla: #3b82f6;
+    --santa: #10b981;
+    --castelo-glow: rgba(168,85,247,0.15);
+    --orla-glow: rgba(59,130,246,0.15);
+    --santa-glow: rgba(16,185,129,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+  }
+
+  .header-logo { display: flex; align-items: center; gap: 14px; }
+
+  .logo-mark {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 900; letter-spacing: -1px;
+    box-shadow: 0 0 20px var(--purple-glow);
+  }
+
+  .logo-text { display: flex; flex-direction: column; }
+  .logo-text strong { font-size: 16px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+  .logo-text span { font-size: 10px; color: var(--purple-light); letter-spacing: 3px; text-transform: uppercase; font-weight: 500; }
+
+  .header-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  .header-badge {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 14px; font-size: 11px; color: var(--text-secondary);
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .header-badge span { color: var(--purple-light); font-weight: 600; }
+
+  .back-btn { display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 7px 16px; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-decoration: none; transition: all 0.2s; letter-spacing: 0.3px; }
+  .back-btn:hover { border-color: var(--purple); color: var(--purple-light); transform: translateX(-2px); }
+  .back-btn svg { width: 14px; height: 14px; transition: transform 0.2s; }
+  .back-btn:hover svg { transform: translateX(-2px); }
+
+  .google-badge { display: flex; align-items: center; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; font-size: 12px; font-weight: 700; }
+  .g-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .live-dot { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--text-secondary); letter-spacing: 1px; text-transform: uppercase; }
+  .live-dot::before { content: ''; width: 7px; height: 7px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; }
+
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main { padding: 40px; max-width: 1600px; margin: 0 auto; }
+
+  /* ─── PAGE TITLE ─── */
+  .page-title { margin-bottom: 40px; }
+  .page-title .eyebrow { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--purple-light); font-weight: 600; margin-bottom: 10px; }
+  .page-title h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; }
+  .page-title h1 span { background: linear-gradient(90deg, var(--purple-light), #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .page-title .subtitle { margin-top: 10px; font-size: 14px; color: var(--text-secondary); font-weight: 400; }
+  .page-title .meta-info { margin-top: 16px; display: flex; gap: 20px; flex-wrap: wrap; }
+  .meta-chip { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 6px; padding: 5px 12px; font-size: 11px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+  .meta-chip strong { color: var(--text-secondary); }
+
+  /* ─── SECTION DIVIDER ─── */
+  .section-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; margin-top: 48px; }
+  .section-header:first-of-type { margin-top: 0; }
+  .section-number { width: 32px; height: 32px; background: linear-gradient(135deg, var(--purple), var(--purple-dark)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; box-shadow: 0 0 16px var(--purple-glow); }
+  .section-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+  .section-title small { display: block; font-size: 12px; font-weight: 400; color: var(--text-muted); letter-spacing: 0; margin-top: 2px; }
+  .section-line { flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+  /* ─── KPI TOTALS ─── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 40px; }
+  .kpi-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; position: relative; overflow: hidden; transition: border-color 0.2s, transform 0.2s; }
+  .kpi-card:hover { border-color: var(--border); transform: translateY(-2px); }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--purple), transparent); }
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--green), transparent); }
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--blue), transparent); }
+  .kpi-card.amber::before { background: linear-gradient(90deg, var(--amber), transparent); }
+  .kpi-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 16px; background: var(--purple-glow); }
+  .kpi-card.green .kpi-icon { background: var(--green-glow); }
+  .kpi-card.blue .kpi-icon { background: var(--blue-glow); }
+  .kpi-card.amber .kpi-icon { background: var(--amber-glow); }
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); font-weight: 500; margin-bottom: 8px; }
+  .kpi-value { font-size: 28px; font-weight: 800; letter-spacing: -1px; line-height: 1; }
+  .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+  /* ─── UNIT TABS ─── */
+  .unit-tabs { display: flex; gap: 8px; margin-bottom: 32px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px; padding: 6px; width: fit-content; }
+  .unit-tab { padding: 10px 24px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; background: transparent; color: var(--text-muted); letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .unit-tab .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .unit-tab[data-unit="CASTELO"] .dot { background: var(--castelo); }
+  .unit-tab[data-unit="ORLA"] .dot { background: var(--orla); }
+  .unit-tab[data-unit="SANTA"] .dot { background: var(--santa); }
+  .unit-tab.active { background: var(--bg-card-hover); color: var(--text-primary); border: 1px solid var(--border); }
+  .unit-tab[data-unit="CASTELO"].active { color: var(--castelo); border-color: rgba(168,85,247,0.3); }
+  .unit-tab[data-unit="ORLA"].active { color: var(--orla); border-color: rgba(59,130,246,0.3); }
+  .unit-tab[data-unit="SANTA"].active { color: var(--santa); border-color: rgba(16,185,129,0.3); }
+
+  /* ─── UNIT PANELS ─── */
+  .unit-panel { display: none; }
+  .unit-panel.active { display: block; animation: fadeInUp 0.3s ease; }
+
+  /* ─── UNIT HEADER ─── */
+  .unit-header { border-radius: 20px; padding: 32px; margin-bottom: 24px; position: relative; overflow: hidden; border: 1px solid var(--border-light); }
+  .unit-header.castelo { background: linear-gradient(135deg, rgba(168,85,247,0.1) 0%, var(--bg-card) 60%); border-color: rgba(168,85,247,0.2); }
+  .unit-header.orla { background: linear-gradient(135deg, rgba(59,130,246,0.1) 0%, var(--bg-card) 60%); border-color: rgba(59,130,246,0.2); }
+  .unit-header.santa { background: linear-gradient(135deg, rgba(16,185,129,0.1) 0%, var(--bg-card) 60%); border-color: rgba(16,185,129,0.2); }
+  .unit-header-glow { position: absolute; top: -60px; right: -60px; width: 200px; height: 200px; border-radius: 50%; filter: blur(60px); opacity: 0.3; }
+  .castelo .unit-header-glow { background: var(--castelo); }
+  .orla .unit-header-glow { background: var(--orla); }
+  .santa .unit-header-glow { background: var(--santa); }
+  .unit-header-content { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+  .unit-name-block .eyebrow { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+  .unit-name-block h2 { font-size: 36px; font-weight: 900; letter-spacing: -1px; }
+  .castelo .unit-name-block h2 { color: var(--castelo); }
+  .orla .unit-name-block h2 { color: var(--orla); }
+  .santa .unit-name-block h2 { color: var(--santa); }
+  .unit-name-block .account-id { font-size: 11px; color: var(--text-muted); margin-top: 4px; font-family: monospace; }
+  .unit-kpis-inline { display: flex; gap: 32px; }
+  .unit-kpi-item { text-align: right; }
+  .unit-kpi-item .label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+  .unit-kpi-item .value { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+
+  /* ─── METRICS GRID ─── */
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .metric-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 14px; padding: 20px 24px; display: flex; align-items: center; gap: 16px; transition: border-color 0.2s; }
+  .metric-card:hover { border-color: var(--border); }
+  .metric-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .metric-info .label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 4px; }
+  .metric-info .value { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .metric-info .sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* ─── CONVERSION BREAKDOWN (adaptado para Search vs P.Max) ─── */
+  .conversion-section { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .conv-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; }
+  .conv-card-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 20px; font-weight: 600; }
+  .conv-channels { display: flex; flex-direction: column; gap: 14px; }
+  .conv-channel { display: flex; align-items: center; gap: 12px; }
+  .conv-channel-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .conv-channel-info { flex: 1; }
+  .conv-channel-name { font-size: 12px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .conv-channel-name span:last-child { color: var(--text-secondary); font-weight: 700; }
+  .conv-bar-track { height: 6px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
+  .conv-bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+
+  /* ─── CHART CONTAINER ─── */
+  .chart-container { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; position: relative; }
+  .chart-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-muted); margin-bottom: 20px; font-weight: 600; }
+
+  /* ─── CHAMPIONS TABLE (Top Campanhas) ─── */
+  .champions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+  .champions-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; overflow: hidden; }
+  .champions-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-light); }
+  .champions-badge { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .champions-card-header h3 { font-size: 13px; font-weight: 700; letter-spacing: 0.5px; }
+  .champions-card-header p { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .champions-table { width: 100%; border-collapse: collapse; }
+  .champions-table th { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); text-align: left; padding: 0 8px 10px 8px; font-weight: 600; }
+  .champions-table th:not(:first-child) { text-align: right; }
+  .champions-table td { padding: 10px 8px; font-size: 13px; border-top: 1px solid var(--border-light); }
+  .champions-table td:not(:first-child) { text-align: right; }
+  .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 6px; font-size: 11px; font-weight: 700; margin-right: 8px; }
+  .rank-1 { background: rgba(245,158,11,0.2); color: #f59e0b; }
+  .rank-2 { background: rgba(156,163,175,0.15); color: #9ca3af; }
+  .rank-3 { background: rgba(180,83,9,0.15); color: #b45309; }
+  .rank-4, .rank-5 { background: rgba(255,255,255,0.05); color: var(--text-muted); }
+  .type-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; }
+  .type-search { background: rgba(59,130,246,0.15); color: #3b82f6; }
+  .type-pmax { background: rgba(16,185,129,0.15); color: #10b981; }
+  .cpa-value { font-size: 12px; color: var(--text-secondary); font-weight: 600; }
+
+  /* ─── OVERVIEW COMPARISON ─── */
+  .overview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
+  .overview-unit-card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 16px; padding: 24px; position: relative; overflow: hidden; transition: transform 0.2s, border-color 0.2s; }
+  .overview-unit-card:hover { transform: translateY(-3px); }
+  .overview-unit-card.castelo { border-top: 3px solid var(--castelo); }
+  .overview-unit-card.orla { border-top: 3px solid var(--orla); }
+  .overview-unit-card.santa { border-top: 3px solid var(--santa); }
+  .overview-unit-name { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; font-weight: 700; margin-bottom: 16px; }
+  .castelo .overview-unit-name { color: var(--castelo); }
+  .orla .overview-unit-name { color: var(--orla); }
+  .santa .overview-unit-name { color: var(--santa); }
+  .overview-stat { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-light); font-size: 13px; }
+  .overview-stat:last-child { border-bottom: none; }
+  .overview-stat .stat-label { color: var(--text-muted); }
+  .overview-stat .stat-value { font-weight: 700; }
+
+  /* ─── OVERVIEW CHARTS ROW ─── */
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+  /* ─── FOOTER ─── */
+  .footer { margin-top: 60px; padding: 32px 40px; border-top: 1px solid var(--border-light); display: flex; align-items: center; justify-content: space-between; }
+  .footer-brand { display: flex; align-items: center; gap: 10px; }
+  .footer-logo { width: 32px; height: 32px; background: linear-gradient(135deg, var(--purple), var(--purple-dark)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; }
+  .footer-text { font-size: 12px; color: var(--text-muted); }
+  .footer-text strong { color: var(--text-secondary); }
+  .footer-note { font-size: 11px; color: var(--text-muted); text-align: right; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 1200px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .overview-grid { grid-template-columns: 1fr; }
+    .champions-grid { grid-template-columns: 1fr; }
+    .charts-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .main { padding: 20px; }
+    .header { padding: 0 20px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .unit-header-content { flex-direction: column; gap: 20px; }
+    .unit-kpis-inline { flex-wrap: wrap; gap: 16px; }
+    .conversion-section { grid-template-columns: 1fr; }
+    .unit-tabs { overflow-x: auto; }
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-mark">GM</div>
+    <div class="logo-text">
+      <strong>GM Assessoria</strong>
+      <span>Assessoria de Performance</span>
+    </div>
+  </div>
+  <div class="header-meta">
+    <a class="back-btn" href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Voltar</a>
+    <div class="google-badge">
+      <span class="g-dot" style="background:#4285F4"></span>
+      <span class="g-dot" style="background:#EA4335"></span>
+      <span class="g-dot" style="background:#FBBC04"></span>
+      <span class="g-dot" style="background:#34A853"></span>
+      <span style="color:var(--text-secondary);font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-left:4px">Google Ads</span>
+    </div>
+    <div class="header-badge">Filtro: <span>[GM]</span></div>
+    <div class="header-badge">Período: <span>Vitalício</span></div>
+    <div class="header-badge">Contas: <span>3 CIDs</span></div>
+    <div class="live-dot">Dados Históricos</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- PAGE TITLE -->
+  <div class="page-title">
+    <div class="eyebrow">Auditoria Técnica · Google Ads</div>
+    <h1>Dashboard de <span>Performance</span><br>Google Ads por Unidade</h1>
+    <p class="subtitle">Consolidação histórica de campanhas com tag [GM] — CIDs: 185-005-231-2504 · 358-670-0819 · 330-331-7797 · 982-432-1190</p>
+    <div class="meta-info">
+      <div class="meta-chip">📅 <strong>Período:</strong> Todo o período (Vitalício)</div>
+      <div class="meta-chip">🏢 <strong>Unidades:</strong> Castelo · Orla · Santa Amélia</div>
+      <div class="meta-chip">📊 <strong>Campanhas [GM]:</strong> 38 analisadas</div>
+      <div class="meta-chip">💰 <strong>Investimento Total:</strong> R$ 106.932,63</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: KPIs GERAIS -->
+  <div class="section-header">
+    <div class="section-number">01</div>
+    <div class="section-title">Visão Geral Consolidada <small>Soma de todas as unidades · campanhas [GM] · período vitalício</small></div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon">💰</div>
+      <div class="kpi-label">Investimento Total</div>
+      <div class="kpi-value">R$ 106.933</div>
+      <div class="kpi-sub">3 unidades · histórico completo</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-icon">🎯</div>
+      <div class="kpi-label">Conversões Totais</div>
+      <div class="kpi-value">9.556</div>
+      <div class="kpi-sub">Search + Performance Max</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-icon">👁️</div>
+      <div class="kpi-label">Impressões</div>
+      <div class="kpi-value">3.939.966</div>
+      <div class="kpi-sub">Exibições nos buscadores</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-icon">📉</div>
+      <div class="kpi-label">CPA Médio Geral</div>
+      <div class="kpi-value">R$ 11,19</div>
+      <div class="kpi-sub">Custo por conversão consolidado</div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW COMPARISON -->
+  <div class="overview-grid">
+    <div class="overview-unit-card castelo">
+      <div class="overview-unit-name">🏰 Castelo</div>
+      <div class="overview-stat"><span class="stat-label">Investimento</span><span class="stat-value">R$ 35.921</span></div>
+      <div class="overview-stat"><span class="stat-label">Impressões</span><span class="stat-value">1.403.015</span></div>
+      <div class="overview-stat"><span class="stat-label">Cliques</span><span class="stat-value">104.296</span></div>
+      <div class="overview-stat"><span class="stat-label">CTR</span><span class="stat-value">7,43%</span></div>
+      <div class="overview-stat"><span class="stat-label">CPC Médio</span><span class="stat-value">R$ 0,34</span></div>
+      <div class="overview-stat"><span class="stat-label">Conversões</span><span class="stat-value" style="color:var(--castelo)">3.137</span></div>
+      <div class="overview-stat"><span class="stat-label">CPA</span><span class="stat-value">R$ 11,45</span></div>
+    </div>
+    <div class="overview-unit-card orla">
+      <div class="overview-unit-name">🌊 Orla</div>
+      <div class="overview-stat"><span class="stat-label">Investimento</span><span class="stat-value">R$ 36.863</span></div>
+      <div class="overview-stat"><span class="stat-label">Impressões</span><span class="stat-value">1.289.695</span></div>
+      <div class="overview-stat"><span class="stat-label">Cliques</span><span class="stat-value">82.550</span></div>
+      <div class="overview-stat"><span class="stat-label">CTR</span><span class="stat-value">6,40%</span></div>
+      <div class="overview-stat"><span class="stat-label">CPC Médio</span><span class="stat-value">R$ 0,45</span></div>
+      <div class="overview-stat"><span class="stat-label">Conversões</span><span class="stat-value" style="color:var(--orla)">3.997</span></div>
+      <div class="overview-stat"><span class="stat-label">CPA</span><span class="stat-value">R$ 9,22</span></div>
+    </div>
+    <div class="overview-unit-card santa">
+      <div class="overview-unit-name">🌿 Santa Amélia</div>
+      <div class="overview-stat"><span class="stat-label">Investimento</span><span class="stat-value">R$ 34.148</span></div>
+      <div class="overview-stat"><span class="stat-label">Impressões</span><span class="stat-value">1.247.256</span></div>
+      <div class="overview-stat"><span class="stat-label">Cliques</span><span class="stat-value">117.894</span></div>
+      <div class="overview-stat"><span class="stat-label">CTR</span><span class="stat-value">9,45%</span></div>
+      <div class="overview-stat"><span class="stat-label">CPC Médio</span><span class="stat-value">R$ 0,29</span></div>
+      <div class="overview-stat"><span class="stat-label">Conversões</span><span class="stat-value" style="color:var(--santa)">2.422</span></div>
+      <div class="overview-stat"><span class="stat-label">CPA</span><span class="stat-value">R$ 14,10</span></div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW OVERVIEW -->
+  <div class="charts-row">
+    <div class="chart-container">
+      <div class="chart-title">Distribuição de Investimento por Unidade</div>
+      <canvas id="chartInvestimento" height="220"></canvas>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">Conversões por Tipo de Campanha e Unidade</div>
+      <canvas id="chartConversoes" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- SECTION 2: ANÁLISE POR UNIDADE -->
+  <div class="section-header">
+    <div class="section-number">02</div>
+    <div class="section-title">Análise Detalhada por Unidade <small>Selecione a unidade para visualizar os dados completos</small></div>
+    <div class="section-line"></div>
+  </div>
+
+  <!-- UNIT TABS -->
+  <div class="unit-tabs">
+    <button class="unit-tab active" data-unit="CASTELO" onclick="switchUnit('CASTELO')">
+      <span class="dot"></span> Castelo
+    </button>
+    <button class="unit-tab" data-unit="ORLA" onclick="switchUnit('ORLA')">
+      <span class="dot"></span> Orla
+    </button>
+    <button class="unit-tab" data-unit="SANTA" onclick="switchUnit('SANTA')">
+      <span class="dot"></span> Santa Amélia
+    </button>
+  </div>
+
+  <!-- ═══ CASTELO PANEL ═══ -->
+  <div class="unit-panel active" id="panel-CASTELO">
+    <div class="unit-header castelo">
+      <div class="unit-header-glow"></div>
+      <div class="unit-header-content">
+        <div class="unit-name-block">
+          <div class="eyebrow">Unidade Google Ads</div>
+          <h2>CASTELO</h2>
+          <div class="account-id">CID Dedicado: 358-670-0819 · CID Híbrido: 982-432-1190</div>
+        </div>
+        <div class="unit-kpis-inline">
+          <div class="unit-kpi-item">
+            <div class="label">Campanhas [GM]</div>
+            <div class="value">12</div>
+          </div>
+          <div class="unit-kpi-item">
+            <div class="label">Investimento</div>
+            <div class="value">R$ 35.921</div>
+          </div>
+          <div class="unit-kpi-item">
+            <div class="label">Conversões</div>
+            <div class="value" style="color:var(--castelo)">3.137</div>
+          </div>
+          <div class="unit-kpi-item">
+            <div class="label">CPA</div>
+            <div class="value">R$ 11,45</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÉTRICAS SECUNDÁRIAS -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon" style="background:rgba(168,85,247,0.12)">👁️</div>
+        <div class="metric-info">
+          <div class="label">Impressões</div>
+          <div class="value">1.403.015</div>
+          <div class="sub">Exibições nos buscadores</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:rgba(168,85,247,0.12)">🖱️</div>
+        <div class="metric-info">
+          <div class="label">Cliques</div>
+          <div class="value">104.296</div>
+          <div class="sub">CTR: 7,43%</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:rgba(168,85,247,0.12)">💸</div>
+        <div class="metric-info">
+          <div class="label">CPC Médio</div>
+          <div class="value">R$ 0,34</div>
+          <div class="sub">Taxa de conv.: 3,01%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEGMENTAÇÃO POR TIPO DE CAMPANHA -->
+    <div class="conversion-section">
+      <div class="conv-card">
+        <div class="conv-card-title">Segmentação por Tipo de Campanha</div>
+        <div class="conv-channels">
+          <div class="conv-channel">
+            <div class="conv-channel-icon" style="background:rgba(59,130,246,0.15)">🔍</div>
+            <div class="conv-channel-info">
+              <div class="conv-channel-name">
+                <span>Search (Pesquisa)</span>
+                <span>820 conv. · R$ 21.760</span>
+              </div>
+              <div class="conv-bar-track">
+                <div class="conv-bar-fill" style="width:26.1%;background:#3b82f6"></div>
+              </div>
+            </div>
+          </div>
+          <div class="conv-channel">
+            <div class="conv-channel-icon" style="background:rgba(16,185,129,0.15)">⚡</div>
+            <div class="conv-channel-info">
+              <div class="conv-channel-name">
+                <span>Performance Max</span>
+                <span>2.317 conv. · R$ 14.161</span>
+              </div>
+              <div class="conv-bar-track">
+                <div class="conv-bar-fill" style="width:73.9%;background:#10b981"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Mix de Tipos de Campanha — Castelo</div>
+        <canvas id="chartCastelo" height="160"></canvas>
+      </div>
+    </div>
+
+    <!-- TOP CAMPANHAS -->
+    <div class="champions-grid">
+      <div class="champions-card">
+        <div class="champions-card-header">
+          <div class="champions-badge" style="background:rgba(245,158,11,0.15)">🏆</div>
+          <div>
+            <h3>Top 5 por Volume de Conversões</h3>
+            <p>Campanhas com maior captação absoluta</p>
+          </div>
+        </div>
+        <table class="champions-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tipo</th>
+              <th>Invest.</th>
+              <th>Conv.</th>
+              <th>CPA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="rank-badge rank-1">1</span><span style="font-size:11px;color:var(--text-muted)">[02][GM][P-MAX][CASTELO]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>R$ 10.607</td>
+              <td style="color:var(--castelo);font-weight:700">1.143</td>
+              <td class="cpa-value">R$ 9,28</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-2">2</span><span style="font-size:11px;color:var(--text-muted)">[10][GM][P.MAX][CASTELO]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>R$ 1.624</td>
+              <td style="color:var(--castelo);font-weight:700">582</td>
+              <td class="cpa-value">R$ 2,79</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-3">3</span><span style="font-size:11px;color:var(--text-muted)">[09][GM][P.MAX][IMÓVEIS]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>R$ 1.246</td>
+              <td style="color:var(--castelo);font-weight:700">491</td>
+              <td class="cpa-value">R$ 2,54</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-4">4</span><span style="font-size:11px;color:var(--text-muted)">[01][GM][SEARCH][CASTELO]</span></td>
+              <td><span class="type-badge type-search">Search</span></td>
+              <td>R$ 12.022</td>
+              <td style="color:var(--castelo);font-weight:700">373</td>
+              <td class="cpa-value">R$ 32,25</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-5">5</span><span style="font-size:11px;color:var(--text-muted)">[05][GM][SEARCH][CASTELO]</span></td>
+              <td><span class="type-badge type-search">Search</span></td>
+              <td>R$ 5.680</td>
+              <td style="color:var(--castelo);font-weight:700">273</td>
+              <td class="cpa-value">R$ 20,79</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="champions-card">
+        <div class="champions-card-header">
+          <div class="champions-badge" style="background:rgba(16,185,129,0.15)">⚡</div>
+          <div>
+            <h3>Top 5 por Eficiência (Menor CPA)</h3>
+            <p>Melhor custo por conversão</p>
+          </div>
+        </div>
+        <table class="champions-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tipo</th>
+              <th>Conv.</th>
+              <th>Invest.</th>
+              <th>CPA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="rank-badge rank-1">1</span><span style="font-size:11px;color:var(--text-muted)">[09][GM][P.MAX][IMÓVEIS]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>491</td>
+              <td>R$ 1.246</td>
+              <td style="color:var(--green);font-weight:700">R$ 2,54</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-2">2</span><span style="font-size:11px;color:var(--text-muted)">[10][GM][P.MAX][CASTELO]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>582</td>
+              <td>R$ 1.624</td>
+              <td style="color:var(--green);font-weight:700">R$ 2,79</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-3">3</span><span style="font-size:11px;color:var(--text-muted)">[03][GM][P-MAX][EXCL.][CASTELO]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>50</td>
+              <td>R$ 274</td>
+              <td style="color:var(--green);font-weight:700">R$ 5,51</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-4">4</span><span style="font-size:11px;color:var(--text-muted)">[05][GM][P-MAX][CASTELO]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>51</td>
+              <td>R$ 356</td>
+              <td style="color:var(--amber);font-weight:700">R$ 6,93</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-5">5</span><span style="font-size:11px;color:var(--text-muted)">[02][GM][P-MAX][CASTELO]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>1.143</td>
+              <td>R$ 10.607</td>
+              <td style="color:var(--amber);font-weight:700">R$ 9,28</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /panel-CASTELO -->
+
+  <!-- ═══ ORLA PANEL ═══ -->
+  <div class="unit-panel" id="panel-ORLA">
+    <div class="unit-header orla">
+      <div class="unit-header-glow"></div>
+      <div class="unit-header-content">
+        <div class="unit-name-block">
+          <div class="eyebrow">Unidade Google Ads</div>
+          <h2>ORLA</h2>
+          <div class="account-id">CID Dedicado: 185-005-231-2504 · CID Híbrido: 982-432-1190</div>
+        </div>
+        <div class="unit-kpis-inline">
+          <div class="unit-kpi-item">
+            <div class="label">Campanhas [GM]</div>
+            <div class="value">15</div>
+          </div>
+          <div class="unit-kpi-item">
+            <div class="label">Investimento</div>
+            <div class="value">R$ 36.863</div>
+          </div>
+          <div class="unit-kpi-item">
+            <div class="label">Conversões</div>
+            <div class="value" style="color:var(--orla)">3.997</div>
+          </div>
+          <div class="unit-kpi-item">
+            <div class="label">CPA</div>
+            <div class="value">R$ 9,22</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon" style="background:rgba(59,130,246,0.12)">👁️</div>
+        <div class="metric-info">
+          <div class="label">Impressões</div>
+          <div class="value">1.289.695</div>
+          <div class="sub">Exibições nos buscadores</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:rgba(59,130,246,0.12)">🖱️</div>
+        <div class="metric-info">
+          <div class="label">Cliques</div>
+          <div class="value">82.550</div>
+          <div class="sub">CTR: 6,40%</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:rgba(59,130,246,0.12)">💸</div>
+        <div class="metric-info">
+          <div class="label">CPC Médio</div>
+          <div class="value">R$ 0,45</div>
+          <div class="sub">Taxa de conv.: 4,84%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="conversion-section">
+      <div class="conv-card">
+        <div class="conv-card-title">Segmentação por Tipo de Campanha</div>
+        <div class="conv-channels">
+          <div class="conv-channel">
+            <div class="conv-channel-icon" style="background:rgba(59,130,246,0.15)">🔍</div>
+            <div class="conv-channel-info">
+              <div class="conv-channel-name">
+                <span>Search (Pesquisa)</span>
+                <span>885 conv. · R$ 22.602</span>
+              </div>
+              <div class="conv-bar-track">
+                <div class="conv-bar-fill" style="width:22.1%;background:#3b82f6"></div>
+              </div>
+            </div>
+          </div>
+          <div class="conv-channel">
+            <div class="conv-channel-icon" style="background:rgba(16,185,129,0.15)">⚡</div>
+            <div class="conv-channel-info">
+              <div class="conv-channel-name">
+                <span>Performance Max</span>
+                <span>3.112 conv. · R$ 14.261</span>
+              </div>
+              <div class="conv-bar-track">
+                <div class="conv-bar-fill" style="width:77.9%;background:#10b981"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Mix de Tipos de Campanha — Orla</div>
+        <canvas id="chartOrla" height="160"></canvas>
+      </div>
+    </div>
+
+    <div class="champions-grid">
+      <div class="champions-card">
+        <div class="champions-card-header">
+          <div class="champions-badge" style="background:rgba(245,158,11,0.15)">🏆</div>
+          <div>
+            <h3>Top 5 por Volume de Conversões</h3>
+            <p>Campanhas com maior captação absoluta</p>
+          </div>
+        </div>
+        <table class="champions-table">
+          <thead>
+            <tr><th>#</th><th>Tipo</th><th>Invest.</th><th>Conv.</th><th>CPA</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="rank-badge rank-1">1</span><span style="font-size:11px;color:var(--text-muted)">[20][GM][P-MAX][ORLA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>R$ 7.954</td>
+              <td style="color:var(--orla);font-weight:700">1.737</td>
+              <td class="cpa-value">R$ 4,58</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-2">2</span><span style="font-size:11px;color:var(--text-muted)">[11][GM][P.MAX][ORLA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>R$ 2.293</td>
+              <td style="color:var(--orla);font-weight:700">641</td>
+              <td class="cpa-value">R$ 3,58</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-3">3</span><span style="font-size:11px;color:var(--text-muted)">[25][GM][P-MAX][ORLA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>R$ 1.897</td>
+              <td style="color:var(--orla);font-weight:700">387</td>
+              <td class="cpa-value">R$ 4,90</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-4">4</span><span style="font-size:11px;color:var(--text-muted)">[17][GM][SEARCH][ORLA]</span></td>
+              <td><span class="type-badge type-search">Search</span></td>
+              <td>R$ 7.831</td>
+              <td style="color:var(--orla);font-weight:700">263</td>
+              <td class="cpa-value">R$ 29,77</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-5">5</span><span style="font-size:11px;color:var(--text-muted)">[06][GM][SEARCH][ORLA]</span></td>
+              <td><span class="type-badge type-search">Search</span></td>
+              <td>R$ 5.189</td>
+              <td style="color:var(--orla);font-weight:700">249</td>
+              <td class="cpa-value">R$ 20,84</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="champions-card">
+        <div class="champions-card-header">
+          <div class="champions-badge" style="background:rgba(16,185,129,0.15)">⚡</div>
+          <div>
+            <h3>Top 5 por Eficiência (Menor CPA)</h3>
+            <p>Melhor custo por conversão</p>
+          </div>
+        </div>
+        <table class="champions-table">
+          <thead>
+            <tr><th>#</th><th>Tipo</th><th>Conv.</th><th>Invest.</th><th>CPA</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="rank-badge rank-1">1</span><span style="font-size:11px;color:var(--text-muted)">[20][GM][P-MAX][ORLA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>1.737</td>
+              <td>R$ 7.954</td>
+              <td style="color:var(--green);font-weight:700">R$ 4,58</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-2">2</span><span style="font-size:11px;color:var(--text-muted)">[11][GM][P.MAX][ORLA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>641</td>
+              <td>R$ 2.293</td>
+              <td style="color:var(--green);font-weight:700">R$ 3,58</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-3">3</span><span style="font-size:11px;color:var(--text-muted)">[25][GM][P-MAX][ORLA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>387</td>
+              <td>R$ 1.897</td>
+              <td style="color:var(--green);font-weight:700">R$ 4,90</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-4">4</span><span style="font-size:11px;color:var(--text-muted)">[22][GM][P-MAX][ORLA-EXCL.]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>113</td>
+              <td>R$ 408</td>
+              <td style="color:var(--amber);font-weight:700">R$ 3,61</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-5">5</span><span style="font-size:11px;color:var(--text-muted)">[24][GM][P-MAX][ORLA-LP]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>56</td>
+              <td>R$ 495</td>
+              <td style="color:var(--amber);font-weight:700">R$ 8,84</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /panel-ORLA -->
+
+  <!-- ═══ SANTA AMÉLIA PANEL ═══ -->
+  <div class="unit-panel" id="panel-SANTA">
+    <div class="unit-header santa">
+      <div class="unit-header-glow"></div>
+      <div class="unit-header-content">
+        <div class="unit-name-block">
+          <div class="eyebrow">Unidade Google Ads</div>
+          <h2>SANTA AMÉLIA</h2>
+          <div class="account-id">CID Dedicado: 330-331-7797 · CID Híbrido: 982-432-1190</div>
+        </div>
+        <div class="unit-kpis-inline">
+          <div class="unit-kpi-item">
+            <div class="label">Campanhas [GM]</div>
+            <div class="value">11</div>
+          </div>
+          <div class="unit-kpi-item">
+            <div class="label">Investimento</div>
+            <div class="value">R$ 34.148</div>
+          </div>
+          <div class="unit-kpi-item">
+            <div class="label">Conversões</div>
+            <div class="value" style="color:var(--santa)">2.422</div>
+          </div>
+          <div class="unit-kpi-item">
+            <div class="label">CPA</div>
+            <div class="value">R$ 14,10</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-icon" style="background:rgba(16,185,129,0.12)">👁️</div>
+        <div class="metric-info">
+          <div class="label">Impressões</div>
+          <div class="value">1.247.256</div>
+          <div class="sub">Exibições nos buscadores</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:rgba(16,185,129,0.12)">🖱️</div>
+        <div class="metric-info">
+          <div class="label">Cliques</div>
+          <div class="value">117.894</div>
+          <div class="sub">CTR: 9,45%</div>
+        </div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-icon" style="background:rgba(16,185,129,0.12)">💸</div>
+        <div class="metric-info">
+          <div class="label">CPC Médio</div>
+          <div class="value">R$ 0,29</div>
+          <div class="sub">Taxa de conv.: 2,05%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="conversion-section">
+      <div class="conv-card">
+        <div class="conv-card-title">Segmentação por Tipo de Campanha</div>
+        <div class="conv-channels">
+          <div class="conv-channel">
+            <div class="conv-channel-icon" style="background:rgba(59,130,246,0.15)">🔍</div>
+            <div class="conv-channel-info">
+              <div class="conv-channel-name">
+                <span>Search (Pesquisa)</span>
+                <span>761 conv. · R$ 19.195</span>
+              </div>
+              <div class="conv-bar-track">
+                <div class="conv-bar-fill" style="width:31.4%;background:#3b82f6"></div>
+              </div>
+            </div>
+          </div>
+          <div class="conv-channel">
+            <div class="conv-channel-icon" style="background:rgba(16,185,129,0.15)">⚡</div>
+            <div class="conv-channel-info">
+              <div class="conv-channel-name">
+                <span>Performance Max</span>
+                <span>1.662 conv. · R$ 14.954</span>
+              </div>
+              <div class="conv-bar-track">
+                <div class="conv-bar-fill" style="width:68.6%;background:#10b981"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">Mix de Tipos de Campanha — Santa Amélia</div>
+        <canvas id="chartSanta" height="160"></canvas>
+      </div>
+    </div>
+
+    <div class="champions-grid">
+      <div class="champions-card">
+        <div class="champions-card-header">
+          <div class="champions-badge" style="background:rgba(245,158,11,0.15)">🏆</div>
+          <div>
+            <h3>Top 5 por Volume de Conversões</h3>
+            <p>Campanhas com maior captação absoluta</p>
+          </div>
+        </div>
+        <table class="champions-table">
+          <thead>
+            <tr><th>#</th><th>Tipo</th><th>Invest.</th><th>Conv.</th><th>CPA</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="rank-badge rank-1">1</span><span style="font-size:11px;color:var(--text-muted)">[02][GM][P-MAX][SANTA-AMELIA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>R$ 11.398</td>
+              <td style="color:var(--santa);font-weight:700">1.059</td>
+              <td class="cpa-value">R$ 10,76</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-2">2</span><span style="font-size:11px;color:var(--text-muted)">[01][GM][PESQUISA][SANTA-AMELIA]</span></td>
+              <td><span class="type-badge type-search">Search</span></td>
+              <td>R$ 11.746</td>
+              <td style="color:var(--santa);font-weight:700">385</td>
+              <td class="cpa-value">R$ 30,50</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-3">3</span><span style="font-size:11px;color:var(--text-muted)">[12][GM][P.MAX][SANTA AMELIA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>R$ 1.487</td>
+              <td style="color:var(--santa);font-weight:700">279</td>
+              <td class="cpa-value">R$ 5,33</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-4">4</span><span style="font-size:11px;color:var(--text-muted)">[07][GM][SEARCH][SANTA AMELIA]</span></td>
+              <td><span class="type-badge type-search">Search</span></td>
+              <td>R$ 3.890</td>
+              <td style="color:var(--santa);font-weight:700">225</td>
+              <td class="cpa-value">R$ 17,29</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-5">5</span><span style="font-size:11px;color:var(--text-muted)">[03][GM][P-MAX][SANTA-AMELIA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>R$ 1.298</td>
+              <td style="color:var(--santa);font-weight:700">173</td>
+              <td class="cpa-value">R$ 7,50</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="champions-card">
+        <div class="champions-card-header">
+          <div class="champions-badge" style="background:rgba(16,185,129,0.15)">⚡</div>
+          <div>
+            <h3>Top 5 por Eficiência (Menor CPA)</h3>
+            <p>Melhor custo por conversão</p>
+          </div>
+        </div>
+        <table class="champions-table">
+          <thead>
+            <tr><th>#</th><th>Tipo</th><th>Conv.</th><th>Invest.</th><th>CPA</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="rank-badge rank-1">1</span><span style="font-size:11px;color:var(--text-muted)">[12][GM][P.MAX][SANTA AMELIA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>279</td>
+              <td>R$ 1.487</td>
+              <td style="color:var(--green);font-weight:700">R$ 5,33</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-2">2</span><span style="font-size:11px;color:var(--text-muted)">[03][GM][P-MAX][SANTA-AMELIA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>173</td>
+              <td>R$ 1.298</td>
+              <td style="color:var(--green);font-weight:700">R$ 7,50</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-3">3</span><span style="font-size:11px;color:var(--text-muted)">[05][GM][P-MAX][SANTA-AMELIA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>151</td>
+              <td>R$ 726</td>
+              <td style="color:var(--green);font-weight:700">R$ 4,81</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-4">4</span><span style="font-size:11px;color:var(--text-muted)">[02][GM][P-MAX][SANTA-AMELIA]</span></td>
+              <td><span class="type-badge type-pmax">P.Max</span></td>
+              <td>1.059</td>
+              <td>R$ 11.398</td>
+              <td style="color:var(--amber);font-weight:700">R$ 10,76</td>
+            </tr>
+            <tr>
+              <td><span class="rank-badge rank-5">5</span><span style="font-size:11px;color:var(--text-muted)">[07][GM][SEARCH][SANTA AMELIA]</span></td>
+              <td><span class="type-badge type-search">Search</span></td>
+              <td>225</td>
+              <td>R$ 3.890</td>
+              <td style="color:var(--amber);font-weight:700">R$ 17,29</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /panel-SANTA -->
+
+  <!-- SECTION 3: COMPARATIVO DE EFICIÊNCIA -->
+  <div class="section-header">
+    <div class="section-number">03</div>
+    <div class="section-title">Comparativo de Eficiência entre Unidades <small>CTR, CPA e distribuição de conversões</small></div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="charts-row">
+    <div class="chart-container">
+      <div class="chart-title">CPA por Unidade (R$) — Menor é Melhor</div>
+      <canvas id="chartCPA" height="220"></canvas>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">CTR por Unidade (%) — Maior é Melhor</div>
+      <canvas id="chartCTR" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-container" style="margin-bottom:24px">
+    <div class="chart-title">Distribuição de Conversões por Tipo de Campanha e Unidade</div>
+    <canvas id="chartConvStacked" height="120"></canvas>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-brand">
+    <div class="footer-logo">GM</div>
+    <div class="footer-text">
+      <strong>GM Assessoria</strong> · Assessoria de Performance<br>
+      Dashboard Google Ads · Campanhas [GM] · Período Vitalício
+    </div>
+  </div>
+  <div class="footer-note">
+    Dados extraídos das contas Google Ads<br>
+    Filtro aplicado: tag [GM] · 38 campanhas analisadas
+  </div>
+</footer>
+
+<script>
+// ─── UNIT TABS ────────────────────────────────────────────────────────────────
+function switchUnit(unit) {
+  document.querySelectorAll('.unit-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.unit-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + unit).classList.add('active');
+  document.querySelector('[data-unit="' + unit + '"]').classList.add('active');
+}
+
+// ─── CHART CONFIG ─────────────────────────────────────────────────────────────
+Chart.defaults.color = '#6b7280';
+Chart.defaults.font.family = 'Inter';
+
+const tt = {
+  backgroundColor: '#1a1a2e',
+  borderColor: 'rgba(147,51,234,0.3)',
+  borderWidth: 1,
+  titleColor: '#fff',
+  bodyColor: '#9ca3af',
+  padding: 12,
+  cornerRadius: 10,
+};
+
+// ─── CHART 1: INVESTIMENTO DONUT ──────────────────────────────────────────────
+new Chart(document.getElementById('chartInvestimento'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Castelo', 'Orla', 'Santa Amélia'],
+    datasets: [{ data: [35921.04, 36863.39, 34148.21],
+      backgroundColor: ['rgba(168,85,247,0.85)', 'rgba(59,130,246,0.85)', 'rgba(16,185,129,0.85)'],
+      borderColor: ['#a855f7', '#3b82f6', '#10b981'],
+      borderWidth: 2, hoverOffset: 8 }]
+  },
+  options: {
+    responsive: true, cutout: '65%',
+    plugins: {
+      legend: { position: 'right', labels: { color: '#9ca3af', font: { size: 12 }, padding: 16, usePointStyle: true, pointStyleWidth: 10 } },
+      tooltip: { ...tt, callbacks: { label: ctx => ` R$ ${ctx.parsed.toLocaleString('pt-BR', {minimumFractionDigits:2})}` } }
+    }
+  }
+});
+
+// ─── CHART 2: CONVERSÕES POR TIPO E UNIDADE ──────────────────────────────────
+new Chart(document.getElementById('chartConversoes'), {
+  type: 'bar',
+  data: {
+    labels: ['Castelo', 'Orla', 'Santa Amélia'],
+    datasets: [
+      { label: 'Search', data: [820, 885, 761],
+        backgroundColor: 'rgba(59,130,246,0.75)', borderColor: '#3b82f6', borderWidth: 2, borderRadius: 6, borderSkipped: false },
+      { label: 'Performance Max', data: [2317, 3112, 1662],
+        backgroundColor: 'rgba(16,185,129,0.75)', borderColor: '#10b981', borderWidth: 2, borderRadius: 6, borderSkipped: false }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { labels: { color: '#9ca3af', font: { size: 12 }, usePointStyle: true } },
+      tooltip: { ...tt }
+    },
+    scales: {
+      x: { stacked: false, grid: { display: false }, ticks: { font: { size: 12, weight: '700' } } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// ─── CHART 3: MIX CASTELO ─────────────────────────────────────────────────────
+new Chart(document.getElementById('chartCastelo'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Search', 'Performance Max'],
+    datasets: [{ data: [820, 2317],
+      backgroundColor: ['rgba(59,130,246,0.8)', 'rgba(16,185,129,0.8)'],
+      borderColor: ['#3b82f6', '#10b981'], borderWidth: 2, hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, cutout: '60%',
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#9ca3af', font: { size: 11 }, padding: 12, usePointStyle: true } },
+      tooltip: { ...tt, callbacks: { label: ctx => ` ${ctx.parsed} conversões` } }
+    }
+  }
+});
+
+// ─── CHART 4: MIX ORLA ────────────────────────────────────────────────────────
+new Chart(document.getElementById('chartOrla'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Search', 'Performance Max'],
+    datasets: [{ data: [885, 3112],
+      backgroundColor: ['rgba(59,130,246,0.8)', 'rgba(16,185,129,0.8)'],
+      borderColor: ['#3b82f6', '#10b981'], borderWidth: 2, hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, cutout: '60%',
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#9ca3af', font: { size: 11 }, padding: 12, usePointStyle: true } },
+      tooltip: { ...tt, callbacks: { label: ctx => ` ${ctx.parsed} conversões` } }
+    }
+  }
+});
+
+// ─── CHART 5: MIX SANTA AMÉLIA ────────────────────────────────────────────────
+new Chart(document.getElementById('chartSanta'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Search', 'Performance Max'],
+    datasets: [{ data: [761, 1662],
+      backgroundColor: ['rgba(59,130,246,0.8)', 'rgba(16,185,129,0.8)'],
+      borderColor: ['#3b82f6', '#10b981'], borderWidth: 2, hoverOffset: 6 }]
+  },
+  options: {
+    responsive: true, cutout: '60%',
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#9ca3af', font: { size: 11 }, padding: 12, usePointStyle: true } },
+      tooltip: { ...tt, callbacks: { label: ctx => ` ${ctx.parsed} conversões` } }
+    }
+  }
+});
+
+// ─── CHART 6: CPA POR UNIDADE ─────────────────────────────────────────────────
+new Chart(document.getElementById('chartCPA'), {
+  type: 'bar',
+  data: {
+    labels: ['Castelo', 'Orla', 'Santa Amélia'],
+    datasets: [{ label: 'CPA (R$)',
+      data: [11.45, 9.22, 14.10],
+      backgroundColor: ['rgba(168,85,247,0.7)', 'rgba(16,185,129,0.85)', 'rgba(59,130,246,0.7)'],
+      borderColor: ['#a855f7', '#10b981', '#3b82f6'],
+      borderWidth: 2, borderRadius: 10, borderSkipped: false }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...tt, callbacks: { label: ctx => ` R$ ${ctx.parsed.y.toFixed(2)}` } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 12, weight: '700' } } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 11 }, callback: v => `R$${v}` }, min: 0, max: 20 }
+    }
+  }
+});
+
+// ─── CHART 7: CTR POR UNIDADE ─────────────────────────────────────────────────
+new Chart(document.getElementById('chartCTR'), {
+  type: 'bar',
+  data: {
+    labels: ['Castelo', 'Orla', 'Santa Amélia'],
+    datasets: [{ label: 'CTR (%)',
+      data: [7.43, 6.40, 9.45],
+      backgroundColor: ['rgba(168,85,247,0.7)', 'rgba(59,130,246,0.7)', 'rgba(16,185,129,0.85)'],
+      borderColor: ['#a855f7', '#3b82f6', '#10b981'],
+      borderWidth: 2, borderRadius: 10, borderSkipped: false }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...tt, callbacks: { label: ctx => ` ${ctx.parsed.y.toFixed(2)}%` } }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 12, weight: '700' } } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 11 }, callback: v => `${v}%` }, min: 0, max: 12 }
+    }
+  }
+});
+
+// ─── CHART 8: CONVERSÕES STACKED ──────────────────────────────────────────────
+new Chart(document.getElementById('chartConvStacked'), {
+  type: 'bar',
+  data: {
+    labels: ['Castelo', 'Orla', 'Santa Amélia'],
+    datasets: [
+      { label: 'Search', data: [820, 885, 761],
+        backgroundColor: 'rgba(59,130,246,0.75)', borderColor: '#3b82f6', borderWidth: 1, borderRadius: 0, borderSkipped: false },
+      { label: 'Performance Max', data: [2317, 3112, 1662],
+        backgroundColor: 'rgba(16,185,129,0.75)', borderColor: '#10b981', borderWidth: 1, borderRadius: 6, borderSkipped: false }
+    ]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    plugins: {
+      legend: { labels: { color: '#9ca3af', font: { size: 12 }, usePointStyle: true } },
+      tooltip: { ...tt }
+    },
+    scales: {
+      x: { stacked: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { size: 11 } } },
+      y: { stacked: true, grid: { display: false }, ticks: { font: { size: 12, weight: '700' } } }
+    }
+  }
+});
+</script>
+</body>
+</html>

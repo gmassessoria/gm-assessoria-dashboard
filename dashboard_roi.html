@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM Assessoria — Dashboard ROI & Vendas</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary:    #080810;
+    --bg-secondary:  #0f0f1a;
+    --bg-card:       #12121f;
+    --bg-card2:      #16162a;
+    --border:        rgba(255,255,255,0.06);
+    --purple:        #7c3aed;
+    --purple-light:  #a855f7;
+    --purple-glow:   rgba(124,58,237,0.25);
+    --gold:          #f59e0b;
+    --gold-light:    #fbbf24;
+    --gold-glow:     rgba(245,158,11,0.2);
+    --green:         #10b981;
+    --green-light:   #34d399;
+    --green-glow:    rgba(16,185,129,0.2);
+    --blue:          #3b82f6;
+    --blue-light:    #60a5fa;
+    --castelo:       #7c3aed;
+    --orla:          #3b82f6;
+    --sa:            #10b981;
+    --text-primary:  #f8fafc;
+    --text-secondary:#94a3b8;
+    --text-muted:    #475569;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    position: sticky; top:0; z-index:100;
+    background: rgba(8,8,16,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 60px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .header-logo { display:flex; align-items:center; gap:12px; }
+  .logo-mark {
+    width:36px; height:36px; border-radius:8px;
+    background: linear-gradient(135deg, var(--purple), var(--purple-light));
+    display:flex; align-items:center; justify-content:center;
+    font-weight:900; font-size:14px; color:#fff; letter-spacing:-0.5px;
+  }
+  .logo-text { line-height:1.1; }
+  .logo-text .brand { font-size:13px; font-weight:800; color:#fff; }
+  .logo-text .sub   { font-size:10px; font-weight:500; color:var(--text-secondary); letter-spacing:0.05em; text-transform:uppercase; }
+  .header-divider { width:1px; height:24px; background:var(--border); }
+  .header-badge {
+    display:flex; align-items:center; gap:6px;
+    background: rgba(245,158,11,0.12);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius:6px; padding:4px 10px;
+    font-size:11px; font-weight:600; color:var(--gold-light); letter-spacing:0.05em;
+  }
+  .header-badge .dot { width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 6px var(--gold); }
+  .header-badge-neutral {
+    display:flex; align-items:center; gap:6px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    border-radius:6px; padding:4px 10px;
+    font-size:11px; font-weight:600; color:var(--text-secondary); letter-spacing:0.05em;
+  }
+  .header-spacer { flex:1; }
+  .btn-back {
+    display:flex; align-items:center; gap:6px;
+    background: rgba(124,58,237,0.15);
+    border: 1px solid rgba(124,58,237,0.3);
+    border-radius:8px; padding:6px 14px;
+    color: var(--purple-light); font-size:12px; font-weight:600;
+    cursor:pointer; text-decoration:none;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { background:rgba(124,58,237,0.25); border-color:rgba(124,58,237,0.5); }
+
+  /* ── HERO ── */
+  .hero {
+    padding: 48px 32px 32px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(245,158,11,0.04) 0%, transparent 100%);
+  }
+  .hero-tag {
+    display:inline-flex; align-items:center; gap:6px;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius:20px; padding:4px 12px;
+    font-size:11px; font-weight:700; color:var(--gold-light);
+    text-transform:uppercase; letter-spacing:0.1em; margin-bottom:16px;
+  }
+  .hero h1 { font-size:clamp(28px,4vw,42px); font-weight:900; line-height:1.1; margin-bottom:8px; }
+  .hero h1 span { color:var(--gold-light); }
+  .hero p { font-size:14px; color:var(--text-secondary); max-width:600px; line-height:1.6; margin-bottom:24px; }
+  .hero-meta {
+    display:flex; flex-wrap:wrap; gap:12px;
+  }
+  .hero-meta-item {
+    display:flex; align-items:center; gap:8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius:8px; padding:8px 14px;
+    font-size:12px; color:var(--text-secondary);
+  }
+  .hero-meta-item strong { color:var(--text-primary); font-weight:700; }
+  .hero-meta-item .icon { font-size:14px; }
+
+  /* ── MAIN CONTENT ── */
+  .main { padding: 32px; max-width:1400px; margin:0 auto; }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display:flex; align-items:center; gap:16px; margin-bottom:24px;
+  }
+  .section-num {
+    width:36px; height:36px; border-radius:10px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; font-weight:900; color:#000; flex-shrink:0;
+  }
+  .section-num.purple { background: linear-gradient(135deg, var(--purple), var(--purple-light)); color:#fff; }
+  .section-title { font-size:18px; font-weight:800; }
+  .section-sub   { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px;
+    margin-bottom:32px;
+  }
+  .kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius:16px; padding:24px 20px;
+    position:relative; overflow:hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card:hover { transform:translateY(-2px); box-shadow:0 8px 32px rgba(0,0,0,0.3); }
+  .kpi-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  }
+  .kpi-card.purple::before { background: linear-gradient(90deg, var(--purple), var(--purple-light)); }
+  .kpi-card.green::before  { background: linear-gradient(90deg, var(--green), var(--green-light)); }
+  .kpi-card.blue::before   { background: linear-gradient(90deg, var(--blue), var(--blue-light)); }
+  .kpi-icon { font-size:28px; margin-bottom:12px; }
+  .kpi-label { font-size:10px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:6px; }
+  .kpi-value { font-size:clamp(20px,2.5vw,28px); font-weight:900; line-height:1; margin-bottom:4px; }
+  .kpi-value.gold   { color:var(--gold-light); }
+  .kpi-value.green  { color:var(--green-light); }
+  .kpi-value.purple { color:var(--purple-light); }
+  .kpi-value.blue   { color:var(--blue-light); }
+  .kpi-sub { font-size:11px; color:var(--text-secondary); }
+
+  /* ── UNIT CARDS ── */
+  .unit-grid {
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:20px;
+    margin-bottom:32px;
+  }
+  @media(max-width:900px){ .unit-grid { grid-template-columns:1fr; } }
+  .unit-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius:16px; overflow:hidden;
+  }
+  .unit-card-header {
+    padding:20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    position:relative;
+  }
+  .unit-card-header.castelo { background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(124,58,237,0.05)); border-left:3px solid var(--castelo); }
+  .unit-card-header.orla    { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.05)); border-left:3px solid var(--orla); }
+  .unit-card-header.sa      { background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05)); border-left:3px solid var(--sa); }
+  .unit-name { font-size:18px; font-weight:900; margin-bottom:4px; }
+  .unit-name.castelo { color:var(--castelo); filter:brightness(1.4); }
+  .unit-name.orla    { color:var(--orla);    filter:brightness(1.4); }
+  .unit-name.sa      { color:var(--sa);      filter:brightness(1.4); }
+  .unit-sub { font-size:11px; color:var(--text-secondary); }
+  .unit-roi-badge {
+    position:absolute; top:16px; right:16px;
+    padding:4px 10px; border-radius:20px;
+    font-size:12px; font-weight:800;
+  }
+  .unit-roi-badge.high { background:rgba(16,185,129,0.15); color:var(--green-light); border:1px solid rgba(16,185,129,0.3); }
+  .unit-roi-badge.mid  { background:rgba(245,158,11,0.15);  color:var(--gold-light);  border:1px solid rgba(245,158,11,0.3); }
+  .unit-metrics { padding:20px 24px; display:grid; gap:10px; }
+  .unit-metric-row {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:8px 0; border-bottom:1px solid rgba(255,255,255,0.04);
+  }
+  .unit-metric-row:last-child { border-bottom:none; }
+  .unit-metric-label { font-size:12px; color:var(--text-secondary); }
+  .unit-metric-value { font-size:13px; font-weight:700; color:var(--text-primary); }
+  .unit-metric-value.highlight { color:var(--gold-light); font-size:15px; }
+  .unit-metric-value.green  { color:var(--green-light); }
+  .unit-metric-value.purple { color:var(--purple-light); }
+
+  /* ── CHARTS GRID ── */
+  .charts-grid-2 {
+    display:grid; grid-template-columns:1fr 1fr; gap:20px;
+    margin-bottom:32px;
+  }
+  @media(max-width:900px){ .charts-grid-2 { grid-template-columns:1fr; } }
+  .chart-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius:16px; padding:24px;
+  }
+  .chart-title { font-size:13px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px; }
+  .chart-sub   { font-size:11px; color:var(--text-muted); margin-bottom:20px; }
+  .chart-wrap  { position:relative; height:260px; }
+
+  /* ── RANKING TABLE ── */
+  .ranking-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius:16px; overflow:hidden;
+    margin-bottom:32px;
+  }
+  .ranking-header {
+    padding:20px 24px;
+    border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .ranking-title { font-size:15px; font-weight:800; }
+  .ranking-count {
+    background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.2);
+    border-radius:20px; padding:3px 10px;
+    font-size:11px; font-weight:700; color:var(--gold-light);
+  }
+  .ranking-table { width:100%; border-collapse:collapse; }
+  .ranking-table th {
+    padding:12px 16px; text-align:left;
+    font-size:10px; font-weight:700; color:var(--text-muted);
+    text-transform:uppercase; letter-spacing:0.08em;
+    background:rgba(255,255,255,0.02);
+    border-bottom:1px solid var(--border);
+  }
+  .ranking-table th.right { text-align:right; }
+  .ranking-table td {
+    padding:13px 16px; font-size:13px;
+    border-bottom:1px solid rgba(255,255,255,0.03);
+    transition:background 0.15s;
+  }
+  .ranking-table tr:hover td { background:rgba(255,255,255,0.02); }
+  .ranking-table tr:last-child td { border-bottom:none; }
+  .rank-num {
+    width:28px; height:28px; border-radius:8px;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:800;
+  }
+  .rank-1 { background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#000; }
+  .rank-2 { background:linear-gradient(135deg,#94a3b8,#cbd5e1); color:#000; }
+  .rank-3 { background:linear-gradient(135deg,#b45309,#d97706); color:#fff; }
+  .rank-n { background:rgba(255,255,255,0.06); color:var(--text-secondary); }
+  .unit-pill {
+    display:inline-block; padding:3px 8px; border-radius:20px;
+    font-size:10px; font-weight:700; letter-spacing:0.05em;
+  }
+  .unit-pill.castelo { background:rgba(124,58,237,0.15); color:#c4b5fd; border:1px solid rgba(124,58,237,0.25); }
+  .unit-pill.orla    { background:rgba(59,130,246,0.15);  color:#93c5fd; border:1px solid rgba(59,130,246,0.25); }
+  .unit-pill.sa      { background:rgba(16,185,129,0.15);  color:#6ee7b7; border:1px solid rgba(16,185,129,0.25); }
+  .val-fat   { font-weight:700; color:var(--text-primary); }
+  .val-com   { font-weight:700; color:var(--gold-light); }
+  td.right   { text-align:right; }
+
+  /* ── ROI COMPARISON ── */
+  .roi-compare {
+    display:grid; grid-template-columns:repeat(3,1fr); gap:16px;
+    margin-bottom:32px;
+  }
+  @media(max-width:900px){ .roi-compare { grid-template-columns:1fr; } }
+  .roi-bar-card {
+    background:var(--bg-card); border:1px solid var(--border);
+    border-radius:16px; padding:20px;
+  }
+  .roi-bar-label { font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:4px; }
+  .roi-bar-value { font-size:24px; font-weight:900; margin-bottom:12px; }
+  .roi-bar-track {
+    height:8px; background:rgba(255,255,255,0.06);
+    border-radius:4px; overflow:hidden;
+  }
+  .roi-bar-fill { height:100%; border-radius:4px; transition:width 1s ease; }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top:48px; padding:24px 32px;
+    border-top:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:12px;
+  }
+  .footer-brand { font-size:12px; font-weight:700; color:var(--text-secondary); }
+  .footer-brand span { color:var(--purple-light); }
+  .footer-note { font-size:11px; color:var(--text-muted); max-width:500px; text-align:right; }
+
+  /* ── DIVIDER ── */
+  .section-divider { height:1px; background:var(--border); margin:40px 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logo">
+    <div class="logo-mark">GM</div>
+    <div class="logo-text">
+      <div class="brand">GM ASSESSORIA</div>
+      <div class="sub">Assessoria de Performance</div>
+    </div>
+  </div>
+  <div class="header-divider"></div>
+  <div class="header-badge">
+    <span class="dot"></span>
+    ROI &amp; VENDAS
+  </div>
+  <div class="header-badge-neutral">📅 PERÍODO VITALÍCIO</div>
+  <div class="header-badge-neutral">🏢 3 UNIDADES</div>
+  <div class="header-badge-neutral">💼 36 NEGÓCIOS</div>
+  <div class="header-spacer"></div>
+  <a href="index.html" class="btn-back">← Voltar</a>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">📊 Análise de Retorno sobre Investimento</div>
+  <h1>Dashboard de <span>ROI & Vendas</span><br>Consolidado por Unidade</h1>
+  <p>Cruzamento entre investimento em mídia paga (Meta Ads + Google Ads) e resultados comerciais extraídos do CRM, com cálculo de faturamento e comissão da imobiliária (6%).</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item"><span class="icon">💰</span> Investimento Total: <strong>R$ 252.485,00</strong></div>
+    <div class="hero-meta-item"><span class="icon">🏠</span> Faturamento (Imóveis): <strong>R$ 38.098.340,00</strong></div>
+    <div class="hero-meta-item"><span class="icon">🎯</span> Comissão Imobiliária (6%): <strong>R$ 2.285.900,40</strong></div>
+    <div class="hero-meta-item"><span class="icon">📈</span> ROI Geral: <strong>+805,36%</strong></div>
+    <div class="hero-meta-item"><span class="icon">⚡</span> ROAS Geral: <strong>9,05x</strong></div>
+    <div class="hero-meta-item" style="font-size:10px;color:var(--text-muted);margin-top:4px;">ROI = (Comissão − Investimento) ÷ Investimento · ROAS = Comissão ÷ Investimento</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SEÇÃO 01: KPIs GERAIS -->
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div>
+      <div class="section-title">Visão Geral Consolidada</div>
+      <div class="section-sub">Soma de todas as unidades · campanhas [GM] · período vitalício</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon">🏠</div>
+      <div class="kpi-label">Faturamento Total (Imóveis)</div>
+      <div class="kpi-value gold">R$ 38,1M</div>
+      <div class="kpi-sub">Valor total dos imóveis vendidos</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-icon">💼</div>
+      <div class="kpi-label">Comissão Imobiliária (6%)</div>
+      <div class="kpi-value green">R$ 2.285.900</div>
+      <div class="kpi-sub">Receita líquida da imobiliária</div>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-icon">📢</div>
+      <div class="kpi-label">Investimento em Mídia</div>
+      <div class="kpi-value purple">R$ 252.485</div>
+      <div class="kpi-sub">Meta Ads + Google Ads · todas as unidades</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📈</div>
+      <div class="kpi-label">ROI Geral</div>
+      <div class="kpi-value gold">+805,36%</div>
+      <div class="kpi-sub">(Comissão − Investimento) ÷ Investimento</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-icon">⚡</div>
+      <div class="kpi-label">ROAS Geral</div>
+      <div class="kpi-value blue">9,05x</div>
+      <div class="kpi-sub">Comissão ÷ Investimento em mídia</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🏆</div>
+      <div class="kpi-label">Negócios Realizados</div>
+      <div class="kpi-value gold">36</div>
+      <div class="kpi-sub">Castelo · Orla · Santa Amélia</div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 02: CARDS POR UNIDADE -->
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div>
+      <div class="section-title">Análise de ROI por Unidade</div>
+      <div class="section-sub">Investimento, faturamento e retorno segmentados por unidade de negócio</div>
+    </div>
+  </div>
+
+  <div class="unit-grid">
+    <!-- CASTELO -->
+    <div class="unit-card">
+      <div class="unit-card-header castelo">
+        <div class="unit-name castelo">🏰 CASTELO</div>
+        <div class="unit-sub">CID: 358-670-0819 · BM: 1041668134157618</div>
+        <div class="unit-roi-badge high">ROI +1.186%</div>
+      </div>
+      <div class="unit-metrics">
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Negócios realizados</span>
+          <span class="unit-metric-value">20 vendas</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Faturamento (imóveis)</span>
+          <span class="unit-metric-value highlight">R$ 19.041.000</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Comissão imobiliária (6%)</span>
+          <span class="unit-metric-value green">R$ 1.142.460</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Invest. Meta Ads</span>
+          <span class="unit-metric-value">R$ 52.471</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Invest. Google Ads</span>
+          <span class="unit-metric-value">R$ 35.921</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Investimento Total</span>
+          <span class="unit-metric-value purple">R$ 88.392</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">ROAS</span>
+          <span class="unit-metric-value green">12,86x</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Ticket Médio</span>
+          <span class="unit-metric-value">R$ 952.050</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Custo por Venda (mídia)</span>
+          <span class="unit-metric-value">R$ 4.420</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORLA -->
+    <div class="unit-card">
+      <div class="unit-card-header orla">
+        <div class="unit-name orla">🌊 ORLA</div>
+        <div class="unit-sub">CID: 185-005-231-2504 · BM: 1850052312504091</div>
+        <div class="unit-roi-badge high">ROI +1009%</div>
+      </div>
+      <div class="unit-metrics">
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Negócios realizados</span>
+          <span class="unit-metric-value">9 vendas</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Faturamento (imóveis)</span>
+          <span class="unit-metric-value highlight">R$ 13.062.340</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Comissão imobiliária (6%)</span>
+          <span class="unit-metric-value green">R$ 783.740</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Invest. Meta Ads</span>
+          <span class="unit-metric-value">R$ 33.834</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Invest. Google Ads</span>
+          <span class="unit-metric-value">R$ 36.863</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Investimento Total</span>
+          <span class="unit-metric-value purple">R$ 70.697</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">ROAS</span>
+          <span class="unit-metric-value green">11,09x</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Ticket Médio</span>
+          <span class="unit-metric-value">R$ 1.451.371</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Custo por Venda (mídia)</span>
+          <span class="unit-metric-value">R$ 7.855</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SANTA AMÉLIA -->
+    <div class="unit-card">
+      <div class="unit-card-header sa">
+        <div class="unit-name sa">🌿 SANTA AMÉLIA</div>
+        <div class="unit-sub">CID: 330-331-7797 · BM: 1157515542728665</div>
+        <div class="unit-roi-badge mid">ROI +292%</div>
+      </div>
+      <div class="unit-metrics">
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Negócios realizados</span>
+          <span class="unit-metric-value">7 vendas</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Faturamento (imóveis)</span>
+          <span class="unit-metric-value highlight">R$ 6.095.000</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Comissão imobiliária (6%)</span>
+          <span class="unit-metric-value green">R$ 365.700</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Invest. Meta Ads</span>
+          <span class="unit-metric-value">R$ 59.248</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Invest. Google Ads</span>
+          <span class="unit-metric-value">R$ 34.148</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Investimento Total</span>
+          <span class="unit-metric-value purple">R$ 93.396</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">ROAS</span>
+          <span class="unit-metric-value green">3,92x</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Ticket Médio</span>
+          <span class="unit-metric-value">R$ 870.714</span>
+        </div>
+        <div class="unit-metric-row">
+          <span class="unit-metric-label">Custo por Venda (mídia)</span>
+          <span class="unit-metric-value">R$ 13.342</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 03: GRÁFICOS COMPARATIVOS -->
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div>
+      <div class="section-title">Comparativo Visual de Performance</div>
+      <div class="section-sub">ROI, ROAS, faturamento e distribuição de investimento vs. retorno</div>
+    </div>
+  </div>
+
+  <!-- ROI BARS -->
+  <div class="roi-compare" style="margin-bottom:24px;">
+    <div class="roi-bar-card">
+      <div class="roi-bar-label">🏰 CASTELO — ROI</div>
+      <div class="roi-bar-value" style="color:var(--castelo);filter:brightness(1.5)">+1.185,70%</div>
+      <div class="roi-bar-track"><div class="roi-bar-fill" style="width:54.9%;background:linear-gradient(90deg,var(--castelo),var(--purple-light))"></div></div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">ROAS: 12,86x · 20 vendas</div>
+    </div>
+    <div class="roi-bar-card">
+      <div class="roi-bar-label">🌊 ORLA — ROI</div>
+      <div class="roi-bar-value" style="color:var(--orla);filter:brightness(1.3)">+1008,59%</div>
+      <div class="roi-bar-track"><div class="roi-bar-fill" style="width:100%;background:linear-gradient(90deg,var(--orla),var(--blue-light))"></div></div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">ROAS: 11,09x · 9 vendas</div>
+    </div>
+    <div class="roi-bar-card">
+      <div class="roi-bar-label">🌿 SANTA AMÉLIA — ROI</div>
+      <div class="roi-bar-value" style="color:var(--sa);filter:brightness(1.2)">+291,56%</div>
+      <div class="roi-bar-track"><div class="roi-bar-fill" style="width:28.9%;background:linear-gradient(90deg,var(--sa),var(--green-light))"></div></div>
+      <div style="font-size:11px;color:var(--text-muted);margin-top:8px;">ROAS: 3,92x · 7 vendas</div>
+    </div>
+  </div>
+
+  <div class="charts-grid-2">
+    <div class="chart-card">
+      <div class="chart-title">Faturamento vs. Investimento por Unidade</div>
+      <div class="chart-sub">Comissão imobiliária (6%) versus total investido em mídia</div>
+      <div class="chart-wrap"><canvas id="chartFatInvest"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Distribuição de Faturamento por Unidade</div>
+      <div class="chart-sub">Participação de cada unidade no faturamento total de imóveis</div>
+      <div class="chart-wrap"><canvas id="chartFatDonut"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">ROAS por Unidade</div>
+      <div class="chart-sub">Retorno sobre investimento em mídia (comissão ÷ investimento)</div>
+      <div class="chart-wrap"><canvas id="chartRoas"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Custo por Venda vs. Ticket Médio</div>
+      <div class="chart-sub">Eficiência do investimento em relação ao valor médio dos negócios</div>
+      <div class="chart-wrap"><canvas id="chartCustoTicket"></canvas></div>
+    </div>
+  </div>
+
+  <!-- SEÇÃO 04: RANKING DE VENDAS -->
+  <div class="section-header">
+    <div class="section-num purple">04</div>
+    <div>
+      <div class="section-title">Ranking de Vendas — Maior para Menor</div>
+      <div class="section-sub">Todos os negócios realizados · ordenados por valor do imóvel · Situação: Negócio realizado</div>
+    </div>
+  </div>
+
+  <div class="ranking-card">
+    <div class="ranking-header">
+      <div class="ranking-title">📋 Tabela Completa de Negócios Realizados</div>
+      <div class="ranking-count">36 vendas</div>
+    </div>
+    <table class="ranking-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Código</th>
+          <th>Unidade</th>
+          <th>Data da Venda</th>
+          <th class="right">Valor do Imóvel</th>
+          <th class="right">Comissão (6%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="rank-num rank-1">1</span></td><td><strong>40939</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>12/03/2026</td><td class="right val-fat">R$ 3.970.000,00</td><td class="right val-com">R$ 238.200,00</td></tr>
+        <tr><td><span class="rank-num rank-2">2</span></td><td><strong>19799</strong></td><td><span class="unit-pill orla">ORLA</span></td><td>11/12/2024</td><td class="right val-fat">R$ 2.700.000,00</td><td class="right val-com">R$ 162.000,00</td></tr>
+        <tr><td><span class="rank-num rank-3">3</span></td><td><strong>18333</strong></td><td><span class="unit-pill orla">ORLA</span></td><td>04/11/2024</td><td class="right val-fat">R$ 2.500.000,00</td><td class="right val-com">R$ 150.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">4</span></td><td><strong>20492</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>07/01/2025</td><td class="right val-fat">R$ 2.300.000,00</td><td class="right val-com">R$ 138.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">5</span></td><td><strong>27112</strong></td><td><span class="unit-pill orla">ORLA</span></td><td>28/06/2025</td><td class="right val-fat">R$ 1.520.000,00</td><td class="right val-com">R$ 91.200,00</td></tr>
+        <tr><td><span class="rank-num rank-n">6</span></td><td><strong>21459</strong></td><td><span class="unit-pill orla">ORLA</span></td><td>28/01/2025</td><td class="right val-fat">R$ 1.345.000,00</td><td class="right val-com">R$ 80.700,00</td></tr>
+        <tr><td><span class="rank-num rank-n">7</span></td><td><strong>20413</strong></td><td><span class="unit-pill sa">SANTA AM&Eacute;LIA</span></td><td>03/01/2025</td><td class="right val-fat">R$ 1.300.000,00</td><td class="right val-com">R$ 78.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">8</span></td><td><strong>34686</strong></td><td><span class="unit-pill sa">SANTA AM&Eacute;LIA</span></td><td>04/12/2025</td><td class="right val-fat">R$ 1.250.000,00</td><td class="right val-com">R$ 75.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">9</span></td><td><strong>22946</strong></td><td><span class="unit-pill orla">ORLA</span></td><td>06/03/2025</td><td class="right val-fat">R$ 1.247.340,00</td><td class="right val-com">R$ 74.840,40</td></tr>
+        <tr><td><span class="rank-num rank-n">10</span></td><td><strong>26970</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>25/06/2025</td><td class="right val-fat">R$ 1.221.000,00</td><td class="right val-com">R$ 73.260,00</td></tr>
+        <tr><td><span class="rank-num rank-n">11</span></td><td><strong>29872</strong></td><td><span class="unit-pill orla">ORLA</span></td><td>03/09/2025</td><td class="right val-fat">R$ 1.200.000,00</td><td class="right val-com">R$ 72.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">12</span></td><td><strong>26878</strong></td><td><span class="unit-pill orla">ORLA</span></td><td>23/06/2025</td><td class="right val-fat">R$ 1.130.000,00</td><td class="right val-com">R$ 67.800,00</td></tr>
+        <tr><td><span class="rank-num rank-n">13</span></td><td><strong>27737</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>14/07/2025</td><td class="right val-fat">R$ 1.035.000,00</td><td class="right val-com">R$ 62.100,00</td></tr>
+        <tr><td><span class="rank-num rank-n">14</span></td><td><strong>28446</strong></td><td><span class="unit-pill sa">SANTA AM&Eacute;LIA</span></td><td>30/07/2025</td><td class="right val-fat">R$ 950.000,00</td><td class="right val-com">R$ 57.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">15</span></td><td><strong>26224</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>06/06/2025</td><td class="right val-fat">R$ 950.000,00</td><td class="right val-com">R$ 57.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">16</span></td><td><strong>18423</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>06/11/2024</td><td class="right val-fat">R$ 940.000,00</td><td class="right val-com">R$ 56.400,00</td></tr>
+        <tr><td><span class="rank-num rank-n">17</span></td><td><strong>23723</strong></td><td><span class="unit-pill sa">SANTA AM&Eacute;LIA</span></td><td>24/03/2025</td><td class="right val-fat">R$ 880.000,00</td><td class="right val-com">R$ 52.800,00</td></tr>
+        <tr><td><span class="rank-num rank-n">18</span></td><td><strong>26823</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>22/06/2025</td><td class="right val-fat">R$ 880.000,00</td><td class="right val-com">R$ 52.800,00</td></tr>
+        <tr><td><span class="rank-num rank-n">19</span></td><td><strong>34223</strong></td><td><span class="unit-pill orla">ORLA</span></td><td>25/11/2025</td><td class="right val-fat">R$ 870.000,00</td><td class="right val-com">R$ 52.200,00</td></tr>
+        <tr><td><span class="rank-num rank-n">20</span></td><td><strong>27364</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>04/07/2025</td><td class="right val-fat">R$ 845.000,00</td><td class="right val-com">R$ 50.700,00</td></tr>
+        <tr><td><span class="rank-num rank-n">21</span></td><td><strong>31093</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>03/10/2025</td><td class="right val-fat">R$ 735.000,00</td><td class="right val-com">R$ 44.100,00</td></tr>
+        <tr><td><span class="rank-num rank-n">22</span></td><td><strong>22876</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>01/03/2025</td><td class="right val-fat">R$ 650.000,00</td><td class="right val-com">R$ 39.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">23</span></td><td><strong>29561</strong></td><td><span class="unit-pill sa">SANTA AM&Eacute;LIA</span></td><td>26/08/2025</td><td class="right val-fat">R$ 630.000,00</td><td class="right val-com">R$ 37.800,00</td></tr>
+        <tr><td><span class="rank-num rank-n">24</span></td><td><strong>37737</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>10/02/2026</td><td class="right val-fat">R$ 620.000,00</td><td class="right val-com">R$ 37.200,00</td></tr>
+        <tr><td><span class="rank-num rank-n">25</span></td><td><strong>32245</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>13/10/2025</td><td class="right val-fat">R$ 595.000,00</td><td class="right val-com">R$ 35.700,00</td></tr>
+        <tr><td><span class="rank-num rank-n">26</span></td><td><strong>23546</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>20/03/2025</td><td class="right val-fat">R$ 595.000,00</td><td class="right val-com">R$ 35.700,00</td></tr>
+        <tr><td><span class="rank-num rank-n">27</span></td><td><strong>27121</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>28/06/2025</td><td class="right val-fat">R$ 590.000,00</td><td class="right val-com">R$ 35.400,00</td></tr>
+        <tr><td><span class="rank-num rank-n">28</span></td><td><strong>26509</strong></td><td><span class="unit-pill sa">SANTA AM&Eacute;LIA</span></td><td>13/06/2025</td><td class="right val-fat">R$ 585.000,00</td><td class="right val-com">R$ 35.100,00</td></tr>
+        <tr><td><span class="rank-num rank-n">29</span></td><td><strong>28705</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>06/08/2025</td><td class="right val-fat">R$ 580.000,00</td><td class="right val-com">R$ 34.800,00</td></tr>
+        <tr><td><span class="rank-num rank-n">30</span></td><td><strong>18820</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>21/11/2024</td><td class="right val-fat">R$ 560.000,00</td><td class="right val-com">R$ 33.600,00</td></tr>
+        <tr><td><span class="rank-num rank-n">31</span></td><td><strong>33480</strong></td><td><span class="unit-pill orla">ORLA</span></td><td>06/11/2025</td><td class="right val-fat">R$ 550.000,00</td><td class="right val-com">R$ 33.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">32</span></td><td><strong>29757</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>30/08/2025</td><td class="right val-fat">R$ 550.000,00</td><td class="right val-com">R$ 33.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">33</span></td><td><strong>26466</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>12/06/2025</td><td class="right val-fat">R$ 550.000,00</td><td class="right val-com">R$ 33.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">34</span></td><td><strong>24395</strong></td><td><span class="unit-pill sa">SANTA AM&Eacute;LIA</span></td><td>14/04/2025</td><td class="right val-fat">R$ 500.000,00</td><td class="right val-com">R$ 30.000,00</td></tr>
+        <tr><td><span class="rank-num rank-n">35</span></td><td><strong>40774</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>10/03/2026</td><td class="right val-fat">R$ 410.000,00</td><td class="right val-com">R$ 24.600,00</td></tr>
+        <tr><td><span class="rank-num rank-n">36</span></td><td><strong>37423</strong></td><td><span class="unit-pill castelo">CASTELO</span></td><td>05/02/2026</td><td class="right val-fat">R$ 365.000,00</td><td class="right val-com">R$ 21.900,00</td></tr>
+      </tbody>
+      <tfoot>
+        <tr style="background:rgba(245,158,11,0.06);border-top:2px solid rgba(245,158,11,0.2);">
+          <td colspan="4" style="padding:14px 16px;font-size:12px;font-weight:800;color:var(--gold-light);text-transform:uppercase;letter-spacing:0.05em;">TOTAL CONSOLIDADO</td>
+          <td class="right" style="padding:14px 16px;font-size:15px;font-weight:900;color:var(--gold-light);">R$ 38.098.340,00</td>
+          <td class="right" style="padding:14px 16px;font-size:15px;font-weight:900;color:var(--green-light);">R$ 2.285.900,40</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-brand">© 2026 <span>GM Assessoria</span> · Assessoria de Performance</div>
+  <div class="footer-note">ROI calculado como (Comissão − Investimento) ÷ Investimento × 100. Comissão imobiliária calculada à taxa de 6% sobre o valor do imóvel. Dados de mídia: campanhas com tag [GM] · período vitalício. Dados de vendas: CRM · situação "Negócio realizado" · unidades Castelo, Orla e Santa Amélia.</div>
+</div>
+
+<script>
+const COLORS = {
+  castelo: '#7c3aed',
+  orla:    '#3b82f6',
+  sa:      '#10b981',
+  gold:    '#f59e0b',
+};
+const defaults = {
+  plugins: { legend: { labels: { color:'#94a3b8', font:{ family:'Inter', size:11 } } } },
+  scales: {
+    x: { ticks:{ color:'#64748b', font:{family:'Inter',size:11} }, grid:{ color:'rgba(255,255,255,0.04)' } },
+    y: { ticks:{ color:'#64748b', font:{family:'Inter',size:11} }, grid:{ color:'rgba(255,255,255,0.06)' } }
+  }
+};
+
+// ── CHART 1: Faturamento vs Investimento (Barras agrupadas)
+new Chart(document.getElementById('chartFatInvest'), {
+  type: 'bar',
+  data: {
+    labels: ['Castelo','Orla','Santa Amélia'],
+    datasets: [
+      {
+        label: 'Comissão (6%)',
+        data: [1142460, 783740, 365700],
+        backgroundColor: [
+          'rgba(124,58,237,0.8)',
+          'rgba(59,130,246,0.8)',
+          'rgba(16,185,129,0.8)',
+        ],
+        borderRadius: 6,
+      },
+      {
+        label: 'Investimento Mídia',
+        data: [88392, 70697, 93396],
+        backgroundColor: [
+          'rgba(124,58,237,0.25)',
+          'rgba(59,130,246,0.25)',
+          'rgba(16,185,129,0.25)',
+        ],
+        borderRadius: 6,
+      }
+    ]
+  },
+  options: {
+    ...defaults,
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      ...defaults.plugins,
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: R$ ${ctx.raw.toLocaleString('pt-BR')}`
+        }
+      }
+    },
+    scales: {
+      ...defaults.scales,
+      y: {
+        ...defaults.scales.y,
+        ticks: {
+          ...defaults.scales.y.ticks,
+          callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k'
+        }
+      }
+    }
+  }
+});
+
+// ── CHART 2: Donut faturamento
+new Chart(document.getElementById('chartFatDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Castelo','Orla','Santa Amélia'],
+    datasets: [{
+      data: [19041000, 13062340, 6095000],
+      backgroundColor: ['rgba(124,58,237,0.85)','rgba(59,130,246,0.85)','rgba(16,185,129,0.85)'],
+      borderColor:     ['rgba(124,58,237,0.3)','rgba(59,130,246,0.3)','rgba(16,185,129,0.3)'],
+      borderWidth: 2,
+      hoverOffset: 8,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    cutout: '65%',
+    plugins: {
+      legend: { position:'right', labels:{ color:'#94a3b8', font:{family:'Inter',size:12}, padding:16 } },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` R$ ${ctx.raw.toLocaleString('pt-BR')} (${((ctx.raw/38098340)*100).toFixed(1)}%)`
+        }
+      }
+    }
+  }
+});
+
+// ── CHART 3: ROAS por unidade
+new Chart(document.getElementById('chartRoas'), {
+  type: 'bar',
+  data: {
+    labels: ['Castelo','Orla','Santa Amélia'],
+    datasets: [{
+      label: 'ROAS (Comissão ÷ Investimento)',
+      data: [12.86, 11.09, 3.92],
+      backgroundColor: [
+        'rgba(124,58,237,0.8)',
+        'rgba(59,130,246,0.8)',
+        'rgba(16,185,129,0.8)',
+      ],
+      borderRadius: 8,
+    }]
+  },
+  options: {
+    ...defaults,
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      ...defaults.plugins,
+      tooltip: { callbacks: { label: ctx => ` ROAS: ${ctx.raw}x` } }
+    },
+    scales: {
+      ...defaults.scales,
+      y: {
+        ...defaults.scales.y,
+        ticks: { ...defaults.scales.y.ticks, callback: v => v + 'x' }
+      }
+    }
+  }
+});
+
+// ── CHART 4: Custo por Venda vs Ticket Médio
+new Chart(document.getElementById('chartCustoTicket'), {
+  type: 'bar',
+  data: {
+    labels: ['Castelo','Orla','Santa Amélia'],
+    datasets: [
+      {
+        label: 'Ticket Médio',
+        data: [952050, 1451371, 870714],
+        backgroundColor: [
+          'rgba(124,58,237,0.7)',
+          'rgba(59,130,246,0.7)',
+          'rgba(16,185,129,0.7)',
+        ],
+        borderRadius: 6,
+        yAxisID: 'y',
+      },
+      {
+        label: 'Custo por Venda',
+        data: [4420, 7855, 13342],
+        backgroundColor: [
+          'rgba(124,58,237,0.25)',
+          'rgba(59,130,246,0.25)',
+          'rgba(16,185,129,0.25)',
+        ],
+        borderRadius: 6,
+        yAxisID: 'y',
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { labels:{ color:'#94a3b8', font:{family:'Inter',size:11} } },
+      tooltip: {
+        callbacks: {
+          label: ctx => ` ${ctx.dataset.label}: R$ ${ctx.raw.toLocaleString('pt-BR')}`
+        }
+      }
+    },
+    scales: {
+      x: { ticks:{ color:'#64748b', font:{family:'Inter',size:11} }, grid:{ color:'rgba(255,255,255,0.04)' } },
+      y: {
+        ticks: {
+          color:'#64748b', font:{family:'Inter',size:11},
+          callback: v => 'R$ ' + (v/1000).toFixed(0) + 'k'
+        },
+        grid: { color:'rgba(255,255,255,0.06)' }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
